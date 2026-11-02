@@ -67,3 +67,61 @@ int main() {
     std::cout << "Frekans filtresi basariyla uygulandi ve sinyal yeniden uretildi." << std::endl;
     return 0;
 }
+
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Parametreler
+N = 1024
+duration = 2.0
+dt = duration / N
+t = np.linspace(0, duration, N, endpoint=False)
+
+# Bileşik Gürültülü Sinyal (30 Hz, A=5 ve 50 Hz, A=12)
+np.random.seed(42)
+s1 = 12.0 * np.sin(2 * np.pi * 50.0 * t) + np.random.normal(0, 1.8, size=N)
+s2 = 5.0 * np.sin(2 * np.pi * 30.0 * t) + np.random.normal(0, 0.8, size=N)
+combined_noisy = s1 + s2
+
+# 1. İleri FFT
+fft_vals = np.fft.fft(combined_noisy)
+
+# 2. Frekans Eşik Filtresi Uygulama (Thresholding)
+# Genliği toplam genliğe oranla eşik değerin altında kalan gürültü frekanslarını sıfırlayalım
+threshold = 1.5 # Eşik değeri
+magnitudes = np.abs(fft_vals) / N
+
+filtered_fft = fft_vals.copy()
+filtered_fft[magnitudes < threshold] = 0.0 # Eşik altı bileşenleri temizle
+
+# 3. Ters FFT (IDFT) ile Sinyali Yeniden Üretme
+reconstructed_signal = np.fft.ifft(filtered_fft).real
+
+# --- GÖRSELLEŞTİRME ---
+plt.figure(figsize=(14, 8))
+
+# Zaman Uzayı Karşılaştırması (İlk 200 örnek)
+plt.subplot(2, 1, 1)
+plt.plot(t[:200], combined_noisy[:200], label='Gürültülü Bileşik Sinyal', color='lightcoral', alpha=0.8)
+plt.plot(t[:200], reconstructed_signal[:200], label='Frekans Filtresi ile Yeniden Üretilen Sinyal', color='forestgreen', linewidth=2)
+plt.title('Zaman Uzayında Gürültülü ve Filtrelenmiş (Yeniden Üretilmiş) Sinyal', fontsize=12)
+plt.xlabel('Zaman (s)')
+plt.ylabel('Genlik')
+plt.grid(True, linestyle=':', alpha=0.7)
+plt.legend(loc='upper right')
+
+# Frekans Spektrumu ve Eşik Değeri
+freqs = np.fft.fftfreq(N, d=dt)
+plt.subplot(2, 1, 2)
+plt.plot(freqs[:N//2], magnitudes[:N//2], label='Orijinal Spektrum (Gürültü Tabanı Dahil)', color='dodgerblue', alpha=0.7)
+plt.axhline(threshold, color='crimson', linestyle='--', label=f'Eşik Değeri (Threshold = {threshold})')
+plt.title('Frekans Uzayında Eşikleme (Thresholding) İşlemi', fontsize=12)
+plt.xlabel('Frekans (Hz)')
+plt.ylabel('Genlik')
+plt.xlim(0, 70)
+plt.grid(True, linestyle=':', alpha=0.7)
+plt.legend(loc='upper right')
+
+plt.tight_layout()
+plt.show()
