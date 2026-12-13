@@ -262,3 +262,20 @@ NMS Tespit Sayısı: 18 | GT ile Uyum: 7/24
   Cep (3,3) merkez=(430, 430) | Skor=0.955 | Tahmin=dogru              | GT=dolu               | FARK
   Cep (3,4) merkez=(540, 430) | Skor=0.000 | Tahmin=kusurlu            | GT=kusurlu            | TAM
   Cep (3,5) merkez=(650, 430) | Skor=0.954 | Tahmin=dogru              | GT=dolu  
+
+
+
+
+
+
+
+Doğru Cevap JSON'ları ile Özet Karşılaştırma
+fikstur_A (24 cep): 20 cep doğru yönde dolu (dolu_dogru_yonlu), 3 cep boş ((540,100), (210,320), (650,430)) ve (320,210) cebindeki parça 90° açılı (ters/egik) durumdadır. Temiz aydınlatma altında doğru yöndeki parçalar yüksek korelasyon verirken 90° dönmüş parça ve boş cepler şablonla eşleşmez.   
+
+fikstur_B (24 cep): 17 cep doğru yönde dolu (dolu_dogru_yonlu), 4 cep boş ((100,100), (430,210), (650,320), (320,430)), 2 cep eğik ((430,100) için 6° ve (320,320) için 35°) ve (540,430) cebindeki parça merkez deliği olmadığı için kusurludur.   
+
+
+0.6 ile 0.8 Eşiklerinin fikstur_B Üzerindeki Farkı
+0.6 eşiği: Eğimli ışık, vinyet ve hafif bulanıklık nedeniyle korelasyon skoru düşen doğru parçaları kaçırmama eğilimindedir. Ancak eşik gevşek olduğu için hafif eğik (6°) veya kusurlu parçaların kısmi örtüşmelerinden yanlış pozitif (false positive) aday üretme ihtimali artar.   
+
+0.8 eşiği: Yalnızca şablona güçlü ve net benzeyen doğru parçaları kabul ederek yanlış pozitifleri engeller; fakat eğimli aydınlatma veya vinyet nedeniyle karanlıkta kalan ya da bulanıklaşan bazı doğru parçaların skoru 0.8'in altında kalırsa kaçırılan tespit (false negative) sayısını yükseltebilir.
